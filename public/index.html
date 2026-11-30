@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delivery Order Tracker</title>
+  <link rel="icon" href="data:," />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== 1. HEADER: title, moving truck, search ===== -->
+  <header class="hero">
+    <h1>Delivery Order Tracker</h1>
+    <p>Enter your tracking number to see where your order is</p>
+
+    <div class="road">
+      <span class="truck">🚚</span>
+    </div>
+
+    <form id="searchForm" class="search">
+      <input name="search" placeholder="e.g. AZ-1001" />
+      <button>Track</button>
+    </form>
+    <p id="message"></p>
+  </header>
+
+  <main>
+    <!-- ===== 2. ORDER CARD (hidden until an order is chosen) ===== -->
+    <section id="details" class="card" hidden>
+      <div class="order-head">
+        <h2 id="orderId"></h2>
+        <span id="orderStatus"></span>
+      </div>
+      <p id="orderInfo" class="muted"></p>
+      <ol id="stages"></ol>
+      <button id="nextBtn">Next stage →</button>
+    </section>
+
+    <div class="columns">
+      <!-- ===== 3. NEW ORDER FORM ===== -->
+      <section class="card">
+        <h2>📝 New order</h2>
+        <form id="orderForm" class="form">
+          <input name="customer" placeholder="Customer name" required />
+          <input name="product" placeholder="Product" required />
+          <input name="address" placeholder="Address" required />
+          <button>Add order</button>
+        </form>
+      </section>
+
+      <!-- ===== 4. TABLE OF ALL ORDERS ===== -->
+      <section class="card">
+        <h2>📋 All orders</h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Customer</th><th>Product</th><th>Status</th></tr>
+          </thead>
+          <tbody id="ordersTable"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <footer>Delivery Order Tracker · HTML, CSS, JavaScript, Node.js</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
