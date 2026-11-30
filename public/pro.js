@@ -244,7 +244,7 @@ function renderAll() {
 }
 
 
-// ===== 9. 3D TILT — cards lean towards the mouse =====
+// ===== 9. 3D TILT + GLOW SPOT — cards lean towards the mouse =====
 
 function addTilt(el) {
   if (calm) return;
@@ -253,6 +253,10 @@ function addTilt(el) {
     const x = (e.clientX - r.left) / r.width - 0.5;   // -0.5 … 0.5
     const y = (e.clientY - r.top) / r.height - 0.5;
     el.style.transform = `perspective(700px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+
+    // tell CSS where the mouse is → CSS draws a glowing spot there
+    el.style.setProperty("--mx", e.clientX - r.left + "px");
+    el.style.setProperty("--my", e.clientY - r.top + "px");
   };
   el.onmouseleave = () => (el.style.transform = "");
 }

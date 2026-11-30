@@ -898,3 +898,164 @@ footer {
     transition: none !important;
   }
 }
+
+
+/* =========================================================
+   20. GLOW EFFECTS — neon light everywhere
+   ========================================================= */
+
+@keyframes aurora {          /* background color spots slowly float */
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(8vw, 6vh) scale(1.2); }
+}
+
+@keyframes ring {            /* glowing ring around the current stage */
+  0%   { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7), 0 0 25px rgba(139, 92, 246, 0.8); }
+  100% { box-shadow: 0 0 0 18px rgba(236, 72, 153, 0), 0 0 25px rgba(139, 92, 246, 0.8); }
+}
+
+/* aurora: two big blurred color spots behind everything */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  width: 45vw;
+  height: 45vw;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: aurora 18s ease-in-out infinite;
+}
+
+body::before {
+  top: -15vw;
+  left: -10vw;
+  background: var(--primary);
+}
+
+body::after {
+  bottom: -20vw;
+  right: -10vw;
+  background: var(--pink);
+  animation-delay: -9s;
+}
+
+/* glowing logo tag and title */
+.logo em {
+  box-shadow: 0 0 14px rgba(236, 72, 153, 0.8);
+}
+
+.gradient-text {
+  filter: drop-shadow(0 0 22px rgba(139, 92, 246, 0.55));
+}
+
+/* search glows when you type */
+.search-box:focus-within {
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15), 0 0 40px rgba(139, 92, 246, 0.45);
+}
+
+/* buttons glow */
+.btn {
+  box-shadow: 0 0 22px rgba(139, 92, 246, 0.55);
+}
+
+.btn:hover {
+  box-shadow: 0 0 34px rgba(236, 72, 153, 0.75);
+}
+
+.btn:disabled {
+  box-shadow: 0 0 22px rgba(52, 211, 153, 0.55);
+}
+
+.chip.active {
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.6);
+}
+
+/* stat numbers glow */
+.stat b {
+  color: white;
+  text-shadow: 0 0 18px rgba(167, 139, 250, 0.9);
+}
+
+/* cards: glow on hover + a light spot under the mouse */
+.order,
+.stat {
+  position: relative;
+}
+
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(139, 92, 246, 0.22), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.tilt:hover::after {
+  opacity: 1;
+}
+
+.order:hover,
+.stat:hover,
+.panel:hover {
+  border-color: rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 35px rgba(139, 92, 246, 0.3);
+}
+
+/* progress bars glow */
+.bar-fill,
+.track-fill {
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
+}
+
+.track-line {
+  overflow: visible;
+}
+
+/* badges glow softly in their own color */
+.s0 { box-shadow: 0 0 10px rgba(203, 213, 225, 0.25); }
+.s1 { box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
+.s2 { box-shadow: 0 0 12px rgba(34, 211, 238, 0.35); }
+.s3 { box-shadow: 0 0 12px rgba(192, 132, 252, 0.4); }
+.s4 { box-shadow: 0 0 12px rgba(52, 211, 153, 0.4); }
+
+/* stages on the track */
+.stop.done .dot {
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.7);
+}
+
+.stop.current .dot {
+  animation: pulse 1.6s ease-in-out infinite, ring 1.6s ease-out infinite;
+}
+
+.track-truck {
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.9));
+}
+
+/* modal and toasts get a neon border */
+.modal-card {
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 60px rgba(139, 92, 246, 0.35);
+}
+
+.toast {
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
+}
+
+/* confetti pieces shine a little */
+.confetti {
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+/* less motion: also stop the aurora */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
+}
