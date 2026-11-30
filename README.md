@@ -2,7 +2,7 @@
 
 A web application that tracks delivery orders and shows their status stage by stage.
 
-**Stack:** HTML, CSS, JavaScript (frontend) · Node.js + Express (backend) · JSON file storage
+**Stack:** React 18 (simple version) and vanilla JavaScript (Pro version) · CSS · Node.js + Express · JSON file storage
 
 ## Features
 
@@ -24,15 +24,21 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3001
+Open:
+
+- Simple version (React) — http://localhost:3001
+- Pro version (vanilla JavaScript with lots of effects) — http://localhost:3001/pro.html
 
 ## Project structure
 
 ```
 public/            Frontend
-  index.html       Page structure
-  style.css        Styles
-  script.js        Logic: load, show, search, add, next stage
+  index.html       Simple version: loads React and app.jsx
+  app.jsx          Simple version: React components
+  style.css        Simple version: styles and animations
+  pro.html         Pro version page
+  pro.css          Pro version styles
+  pro.js           Pro version logic and effects
 server/            Backend (Express)
   index.js         App setup, middleware, static files
   routes.js        REST API routes
@@ -50,5 +56,6 @@ server/            Backend (Express)
 
 ## References
 
+- *Learning React, 2nd Edition* — Alex Banks, Eve Porcello (O'Reilly)
 - *Node.js Design Patterns, 3rd Edition* — Mario Casciaro, Luciano Mammino (Packt)
 - MDN Web Docs — HTML, CSS and JavaScript

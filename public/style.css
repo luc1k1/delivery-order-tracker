@@ -123,6 +123,20 @@ h2 {
   color: var(--muted);
 }
 
+/* link to the Pro version */
+.switch {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.switch:hover {
+  color: white;
+}
+
 /* the road: a dashed line */
 .road {
   position: relative;
