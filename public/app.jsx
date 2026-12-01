@@ -1,144 +1,207 @@
 // =====================================================================
-//  DELIVERY ORDER TRACKER — React version
-//  Components: App → Header, OrderCard, NewOrderForm, OrdersTable, Badge
+//  DELIVERY ORDER TRACKER — React (lite)
+//  App → Header, OrderCard → StageList, NewOrderForm, OrdersTable, Badge
 // =====================================================================
 
 const { useState, useEffect } = React;
 
-// The 5 delivery stages. An order's "stage" is a number 0..4 (index in this list)
-const STAGES = ["Order placed", "Preparing", "Handed to courier", "On the way", "Delivered"];
+const STAGES = [
+  { name: "Order placed",      icon: "📝" },
+  { name: "Preparing",         icon: "📦" },
+  { name: "Handed to courier", icon: "🏬" },
+  { name: "On the way",        icon: "🚚" },
+  { name: "Delivered",         icon: "✅" },
+];
+const LAST_STAGE = STAGES.length - 1;
 
 
-// ===== API — requests to the server =====
+// ===== API =====
+
+async function request(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
 const api = {
-  getOrders: () => fetch("/api/orders").then((res) => res.json()),
-
-  nextStage: (id) => fetch(`/api/orders/${id}/next`, { method: "PATCH" }).then((res) => res.json()),
-
-  addOrder: (data) =>
-    fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    }).then((res) => res.json()),
+  getOrders: () => request("/api/orders"),
+  nextStage: (id) => request(`/api/orders/${id}/next`, { method: "PATCH" }),
+  addOrder: (order) => request("/api/orders", { method: "POST", body: JSON.stringify(order) }),
 };
 
 
-// ===== COMPONENT 1. Badge — colored status =====
-function Badge({ stage }) {
-  return <span className={"badge s" + stage}>{STAGES[stage]}</span>;
+// ===== HELPERS =====
+
+const formatTime = (iso) =>
+  new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+
+function stageStatus(index, current) {
+  if (index < current) return "done";
+  if (index === current) return "current";
+  return "pending";
 }
 
 
-// ===== COMPONENT 2. Header — title, moving truck, search =====
+// ===== HOOK: all order data and actions in one place =====
+
+function useOrders() {
+  const [orders, setOrders] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api.getOrders().then(setOrders).catch((err) => setError(err.message));
+  }, []);
+
+  async function advance(id) {
+    const updated = await api.nextStage(id);
+    setOrders((list) => list.map((o) => (o.id === updated.id ? updated : o)));
+  }
+
+  async function create(data) {
+    const order = await api.addOrder(data);
+    setOrders((list) => [order, ...list]);
+    return order;
+  }
+
+  return { orders, error, advance, create };
+}
+
+
+// ===== COMPONENTS =====
+
+function Badge({ stage }) {
+  return <span className={`badge badge--${stage}`}>{STAGES[stage].name}</span>;
+}
+
 function Header({ onSearch, message }) {
-  const [text, setText] = useState("");
+  const [query, setQuery] = useState("");
 
   function handleSubmit(e) {
-    e.preventDefault(); // don't reload the page
-    onSearch(text.trim().toUpperCase());
+    e.preventDefault();
+    onSearch(query.trim().toUpperCase());
   }
 
   return (
     <header className="hero">
-      <a className="switch" href="/pro.html">✨ Pro version →</a>
-      <h1>Delivery Order Tracker</h1>
-      <p>Enter your tracking number to see where your order is</p>
+      <h1 className="hero__title">Delivery Order Tracker</h1>
+      <p className="hero__subtitle">Enter a tracking number to see where your order is</p>
 
-      <div className="road">
-        <span className="truck">🚚</span>
-      </div>
+      <div className="road"><span className="road__truck">🚚</span></div>
 
       <form className="search" onSubmit={handleSubmit}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. AZ-1001" />
-        <button>Track</button>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="e.g. AZ-1001"
+          aria-label="Tracking number"
+        />
+        <button className="btn">Track</button>
       </form>
-      <p id="message">{message}</p>
+      <p className="hero__message" role="alert">{message}</p>
     </header>
   );
 }
 
+function StageList({ order }) {
+  return (
+    // a new key on every stage change → the list mounts again → CSS animations replay
+    <ol className="stages" key={`${order.id}-${order.stage}`}>
+      {STAGES.map((stage, i) => {
+        const time = order.history[i];
+        return (
+          <li key={stage.name} className={`stage stage--${stageStatus(i, order.stage)}`} style={{ "--i": i }}>
+            <span className="stage__dot">{stage.icon}</span>
+            <span className="stage__name">{stage.name}</span>
+            <time className="stage__time">{time ? formatTime(time) : "—"}</time>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
-// ===== COMPONENT 3. OrderCard — one order with its 5 stages =====
 function OrderCard({ order, onNext }) {
-  const isDelivered = order.stage === STAGES.length - 1;
+  const [busy, setBusy] = useState(false);
+  const delivered = order.stage === LAST_STAGE;
+
+  async function handleNext() {
+    setBusy(true);
+    try {
+      await onNext(order.id);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
-    <section id="details" className="card">
-      <div className="order-head">
+    <section className="card order">
+      <div className="order__head">
         <h2>Order {order.id}</h2>
         <Badge stage={order.stage} />
       </div>
       <p className="muted">{order.customer} · {order.product} · {order.address}</p>
 
-      {/* new key → React draws the list again → CSS animations play again */}
-      <ol id="stages" key={order.id + order.stage}>
-        {STAGES.map((name, i) => {
-          let cls = "";
-          if (i < order.stage) cls = "done";      // already passed → green
-          if (i === order.stage) cls = "current"; // now → purple, pulses
+      <StageList order={order} />
 
-          const time = order.history[i];
-          return (
-            <li key={name} className={cls}>
-              {name}
-              <small>{time ? new Date(time).toLocaleString() : ""}</small>
-            </li>
-          );
-        })}
-      </ol>
-
-      <button onClick={onNext} disabled={isDelivered}>
-        {isDelivered ? "Delivered ✅" : "Next stage →"}
+      <button className="btn" onClick={handleNext} disabled={delivered || busy}>
+        {delivered ? "Delivered ✓" : "Next stage →"}
       </button>
     </section>
   );
 }
 
+const FIELDS = [
+  { name: "customer", placeholder: "Customer name" },
+  { name: "product",  placeholder: "Product" },
+  { name: "address",  placeholder: "Address" },
+];
+const EMPTY_FORM = { customer: "", product: "", address: "" };
 
-// ===== COMPONENT 4. NewOrderForm — controlled form =====
 function NewOrderForm({ onAdd }) {
-  const empty = { customer: "", product: "", address: "" };
-  const [form, setForm] = useState(empty);
+  const [form, setForm] = useState(EMPTY_FORM);
 
-  // every input change updates the state
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  }
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   async function handleSubmit(e) {
     e.preventDefault();
     await onAdd(form);
-    setForm(empty); // clear the form
+    setForm(EMPTY_FORM);
   }
 
   return (
     <section className="card">
-      <h2>📝 New order</h2>
+      <h2>New order</h2>
       <form className="form" onSubmit={handleSubmit}>
-        <input name="customer" value={form.customer} onChange={handleChange} placeholder="Customer name" required />
-        <input name="product" value={form.product} onChange={handleChange} placeholder="Product" required />
-        <input name="address" value={form.address} onChange={handleChange} placeholder="Address" required />
-        <button>Add order</button>
+        {FIELDS.map((field) => (
+          <input key={field.name} {...field} value={form[field.name]} onChange={handleChange} required />
+        ))}
+        <button className="btn">Add order</button>
       </form>
     </section>
   );
 }
 
-
-// ===== COMPONENT 5. OrdersTable — all orders =====
-function OrdersTable({ orders, onSelect }) {
+function OrdersTable({ orders, selectedId, onSelect }) {
   return (
     <section className="card">
-      <h2>📋 All orders</h2>
-      <table>
+      <h2>All orders</h2>
+      <table className="table">
         <thead>
           <tr><th>ID</th><th>Customer</th><th>Product</th><th>Status</th></tr>
         </thead>
         <tbody>
-          {orders.map((order) => (
-            <tr key={order.id} onClick={() => onSelect(order.id)}>
-              <td>{order.id}</td>
+          {orders.map((order, i) => (
+            <tr
+              key={order.id}
+              className={order.id === selectedId ? "is-active" : ""}
+              style={{ "--i": i }}
+              onClick={() => onSelect(order.id)}
+            >
+              <td className="table__id">{order.id}</td>
               <td>{order.customer}</td>
               <td>{order.product}</td>
               <td><Badge stage={order.stage} /></td>
@@ -151,56 +214,42 @@ function OrdersTable({ orders, onSelect }) {
 }
 
 
-// ===== COMPONENT 6. App — keeps all the state and the logic =====
+// ===== APP =====
+
 function App() {
-  const [orders, setOrders] = useState([]);           // all orders
-  const [currentId, setCurrentId] = useState(null);   // the open order
-  const [message, setMessage] = useState("");         // "Order not found"
+  const { orders, error, advance, create } = useOrders();
+  const [selectedId, setSelectedId] = useState(null);
+  const [message, setMessage] = useState("");
 
-  // load orders once, when the page opens
-  useEffect(() => {
-    api.getOrders().then(setOrders);
-  }, []);
-
-  const current = orders.find((o) => o.id === currentId);
+  const selected = orders.find((o) => o.id === selectedId);
 
   function search(id) {
-    if (orders.some((o) => o.id === id)) {
-      setCurrentId(id);
-      setMessage("");
-    } else {
-      setMessage("Order not found");
-    }
-  }
-
-  async function nextStage() {
-    const updated = await api.nextStage(currentId);
-    setOrders(orders.map((o) => (o.id === updated.id ? updated : o))); // replace the old order
+    const found = orders.some((o) => o.id === id);
+    setSelectedId(found ? id : null);
+    setMessage(found ? "" : "Order not found");
   }
 
   async function addOrder(data) {
-    const order = await api.addOrder(data);
-    setOrders([order, ...orders]); // add to the top
+    const order = await create(data);
+    setSelectedId(order.id);
   }
 
   return (
     <>
-      <Header onSearch={search} message={message} />
+      <Header onSearch={search} message={message || error} />
 
       <main>
-        {current && <OrderCard order={current} onNext={nextStage} />}
+        {selected && <OrderCard order={selected} onNext={advance} />}
 
         <div className="columns">
           <NewOrderForm onAdd={addOrder} />
-          <OrdersTable orders={orders} onSelect={setCurrentId} />
+          <OrdersTable orders={orders} selectedId={selectedId} onSelect={setSelectedId} />
         </div>
       </main>
 
-      <footer>Delivery Order Tracker · React, CSS, Node.js</footer>
+      <footer>Delivery Order Tracker · React · Node.js</footer>
     </>
   );
 }
 
-
-// ===== START: draw <App /> inside <div id="root"> =====
 ReactDOM.createRoot(document.getElementById("root")).render(<App />);

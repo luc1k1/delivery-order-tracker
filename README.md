@@ -2,12 +2,12 @@
 
 A web application that tracks delivery orders and shows their status stage by stage.
 
-**Stack:** React 18 (simple version) and vanilla JavaScript (Pro version) · CSS · Node.js + Express · JSON file storage
+**Stack:** React 18 · CSS · Node.js + Express · JSON file storage
 
 ## Features
 
 - Track an order by its tracking number (e.g. `AZ-1001`)
-- List of 5 delivery stages with timestamps
+- 5 delivery stages with timestamps and animations
 - Move an order to the next stage
 - Create new orders
 - Table of all orders
@@ -24,25 +24,20 @@ npm install
 npm run dev
 ```
 
-Open:
-
-- Simple version (React) — http://localhost:3001
-- Pro version (vanilla JavaScript with lots of effects) — http://localhost:3001/pro.html
+Open http://localhost:3001
 
 ## Project structure
 
 ```
 public/            Frontend
-  index.html       Simple version: loads React and app.jsx
-  app.jsx          Simple version: React components
-  style.css        Simple version: styles and animations
-  pro.html         Pro version page
-  pro.css          Pro version styles
-  pro.js           Pro version logic and effects
+  index.html       Loads React, Babel and app.jsx
+  app.jsx          React: useOrders hook and components
+  style.css        Design tokens, layout and animations
 server/            Backend (Express)
   index.js         App setup, middleware, static files
   routes.js        REST API routes
   store.js         Data access layer (repository)
+Delivery_Tracker_Lite_Code.pptx   Presentation: code walkthrough
 ```
 
 ## API
@@ -53,6 +48,10 @@ server/            Backend (Express)
 | GET    | `/api/orders/:id`         | Get one order by ID       |
 | POST   | `/api/orders`             | Create a new order        |
 | PATCH  | `/api/orders/:id/next`    | Move order to next stage  |
+
+## Authors
+
+Rasul Eyvazli · Kamal Shahmuradov
 
 ## References
 
